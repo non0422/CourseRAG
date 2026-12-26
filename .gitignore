@@ -3,5 +3,5 @@
 __pycache__/
 .streamlit/secrets.toml
 data/*
-!data/sample.md
 screenshots/
+models/
