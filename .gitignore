@@ -5,3 +5,9 @@ __pycache__/
 data/*
 screenshots/
 models/
+
+.bash_history
+*.eml
+node_modules/
+.nuxt/
+.output/

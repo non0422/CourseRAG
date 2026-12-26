@@ -29,7 +29,9 @@ Get-Content -Raw -Encoding UTF8 inspect.sql | docker compose exec -T db psql -U 
 
 ## 课程资料和入库方式
 
-随仓库提供的 6 份 Markdown 是为此项目编写的实验笔记，不是老师发放的原始讲义。每份有 6 个实验主题，分别记录原理、操作和排查方法。
+知识库包含 10 份 Markdown。01–06 是按实验问题组织的速查笔记，07–10 按课堂章节编排，包含原理、操作、代码与验证步骤。
+
+章节范围参考 [Gitee 课程客服项目](https://gitee.com/zhou--wenxuan/kefu-customer-service) 的 data 目录。本库重新编写了讲解和练习，未收录其他班级的原始讲义、个人信息或配置凭据。班级标识只说明应用面向的班级。
 
 | 笔记 | 实验内容 |
 | --- | --- |
@@ -39,6 +41,17 @@ Get-Content -Raw -Encoding UTF8 inspect.sql | docker compose exec -T db psql -U 
 | 文档处理 | 加载、标题解析、递归切分和更新 |
 | 向量检索 | 维度、归一化、余弦距离和召回测试 |
 | 课程问答 | RAG、来源标注、流式响应和会话状态 |
+
+### 课堂章节和对应实验
+
+| 章节 | 主要内容 | 可执行入口 |
+| --- | --- | --- |
+| [一、环境与模型](<data/07 环境安装与模型接入.md>) | Miniforge、conda、LangChain、参数与联网模式 | [客户端](labs/common.py) |
+| [二、工具与记忆](<data/08 智能体与记忆.md>) | 时间、邮件草稿、MCP、提示模板、线程、检查点、长期存储 | [智能体](labs/agent.py) · [MCP](labs/mcp_client.py) · [记忆](labs/memory.py) |
+| [三、检索与生成](<data/09 RAG 检索与重排序.md>) | 幻觉对照、管道、切分、API 与本地嵌入、向量表、重排 | [检索链](labs/chain.py) · [重排](labs/rank.py) |
+| [四、前端](<data/10 前端项目与路由.md>) | Vue、HTML、CSS、Nuxt 文件路由、端口及全局样式 | [Nuxt 练习](labs/web) |
+
+以上是可选教学实验。主页面仍由 Streamlit 提供，不会自动发送邮件、调用智能体、开启联网搜索或执行重排。
 
 把个人 UTF-8 Markdown 放入 data 后，运行 python index_notes.py 再刷新页面。新增笔记默认不提交。脚本通过 LangChain 解析标题，按 500 字符上限和 100 字符目标重叠切分长段。标题与正文一起编码。psycopg 在事务中替换专用表，全量重建前请确认目标库。可用 DATABASE_URL 覆盖默认连接，格式为 postgresql://用户:密码@地址:端口/库名。
 
@@ -52,3 +65,21 @@ Get-Content -Raw -Encoding UTF8 inspect.sql | docker compose exec -T db psql -U 
 ## 如何核对结果
 
 侧栏显示来源数与记录数。输入“pgvector 的余弦距离怎么换算成相似度？”，展开引用核对公式和出处。进入“向量数据”，按来源和编号翻页查看数据库返回的向量前缀。不同模型、笔记与切分方式会影响排序及相似度。小模型可能回答不准确，应以引用为准。
+
+## 实验命令
+
+在项目根目录运行。建议用独立 Python 3.12 环境，先安装 requirements.txt，再安装 labs/requirements.txt。仅运行时钟和草稿可直接使用标准库。
+
+```shell
+python -m labs.actions
+python -m labs.mcp_client
+python -m labs.agent
+python -m labs.memory
+python -m labs.chain
+python -m labs.rank "容器删除后，怎样保留数据库文件？"
+```
+
+- MCP 客户端会自动拉起 stdio 服务端，无需单独开端口。
+- agent、memory 和 chain 需要兼容服务的真实密钥。memory 还要提供独立的 LAB_DATABASE_URL。chain 和 rank 需要完成主库入库。rank 首次运行会下载交叉编码器。
+- 前端实验在 labs/web 下依次运行 npm ci、npm run dev，浏览 http://127.0.0.1:3100/ 。使用 npm run build 做构建检查。
+- 运行 python -m unittest discover -s tests 检查笔记加载、工具参数和重排对应关系。数据库的实际统计由 inspect.sql 查询，修改资料后须重新入库。
